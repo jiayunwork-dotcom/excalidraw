@@ -13,6 +13,10 @@
 *.tgz
 build
 dist
+# Source maps relocated out of the deployed build for the Sentry workflow
+excalidraw-app/build-sourcemaps/
+# local pnpm content store (used when the install runs with a repo-local store)
+.pnpm-store/
 firebase
 logs
 node_modules

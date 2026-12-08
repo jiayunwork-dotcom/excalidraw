@@ -23,7 +23,19 @@ jobs:
           pnpm build:app
         env:
           CI: true
-      - name: Install Sentry
+          # The app embeds this as its Sentry release (VITE_APP_GIT_SHA) and
+          # into the entry chunk, which is part of the content hash in the
+          # JS file name. Vercel builds the same push with VERCEL_GIT_COMMIT_SHA
+          # set to the same SHA, so the maps uploaded below must be produced
+          # with the identical value for Sentry's URL-based matching to line
+          # up with the deployed hashed file names.
+          VERCEL_GIT_COMMIT_SHA: ${{ github.sha }}
+      - name: Install Sentry CLI
+        env:
+          # The unpinned get-cli installer now installs Sentry CLI v4, whose
+          # binary is `sentry` and no longer provides the `sentry-cli` command
+          # or the sourcemaps upload flags used below. Pin the 3.x line.
+          SENTRY_CLI_VERSION: 3.8.4
         run: |
           curl -sL https://sentry.io/get-cli/ | bash
       - name: Create new Sentry release
@@ -31,7 +43,13 @@ jobs:
           export SENTRY_RELEASE=$(sentry-cli releases propose-version)
           sentry-cli releases new $SENTRY_RELEASE --project $SENTRY_PROJECT
           sentry-cli releases set-commits --auto $SENTRY_RELEASE
-          sentry-cli sourcemaps upload --release $SENTRY_RELEASE --no-rewrite ./build/static/js/ --url-prefix "~/static/js"
+          # build:app moves every .map out of the deployed excalidraw-app/build
+          # into excalidraw-app/build-sourcemaps (same relative layout, with the
+          # JS copies still carrying their sourceMappingURL links). The upload
+          # directory mirrors the web root, so `--url-prefix "~"` makes Sentry
+          # key the artifacts as `~/assets/<file>-<hash>.js[.map]`, where `~`
+          # matches the production origin (excalidraw.com / staging).
+          sentry-cli sourcemaps upload --release $SENTRY_RELEASE --no-rewrite ./excalidraw-app/build-sourcemaps/ --url-prefix "~"
           sentry-cli releases finalize $SENTRY_RELEASE
           sentry-cli releases deploys $SENTRY_RELEASE new -e production
         env:

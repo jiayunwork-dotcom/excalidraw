@@ -1,0 +1,15 @@
+{
+  "note": "Captured from the pristine pre-fix build (vite.config.mts unchanged, sourcemap:true, no collect step). Hashes are content-derived and reproducible with the pinned lockfile.",
+  "entryJs": {
+    "path": "assets/index-BUZ8b6s_.js",
+    "bytes": 1982476
+  },
+  "buildAppMs": 33274,
+  "viteReportedBuiltMs": 19380,
+  "capturedAt": "2026-12-08T14:45:17.035Z",
+  "buildAppDockerMs": 61797,
+  "dockerEntryJs": {
+    "path": "assets/index-D7euYMwb.js",
+    "bytes": 1982154
+  }
+}
